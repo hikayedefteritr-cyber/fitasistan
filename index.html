@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b35"><meta name="description" content="Kişisel antrenman ve gelişim takip uygulaması">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FitAsistan</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#18332d;--muted:#687a73;--green:#1d8068;--pale:#e3f1eb;--line:#e1e9e4;--orange:#d88b37}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#173b35,#246d59);color:#fff;padding:24px 18px 22px;border-radius:0 0 25px 25px}
+header small{color:#c5ded4;letter-spacing:1.5px;font-weight:700}h1{margin:7px 0 4px;font-size:27px}header p{margin:0;color:#d8e9e2;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 14px 92px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-4px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 3px 12px #173b3508}
+.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:22px;display:block;margin-top:4px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:17px 0 13px;padding-bottom:3px}.tab{border:0;background:#e5ece8;color:#476159;border-radius:30px;padding:10px 15px;font-weight:700;white-space:nowrap}.tab.active{background:#1d8068;color:white}
+h2{font-size:19px;margin:8px 0 12px}h3{font-size:15px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{background:var(--pale);color:#216c57;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}
+.progress{height:9px;background:#e7eeea;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:#2a987b;width:0}
+.btn{border:0;background:var(--green);color:white;border-radius:12px;padding:12px 15px;font-weight:700;font-size:14px}.btn.secondary{background:#e8f1ed;color:#216c57}.btn.full{width:100%}
+.exercise{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.art{height:72px;border-radius:13px;background:linear-gradient(145deg,#e5f2ec,#f5f8f5);display:grid;place-items:center;color:#2c8069}.art svg{width:62px;height:62px}.exercise p{font-size:12px;color:var(--muted);margin:4px 0}.exercise label{font-size:12px;color:#276c58;font-weight:700}
+input,select,textarea{width:100%;border:1px solid #d7e2dc;background:#fff;border-radius:11px;padding:11px;font:inherit;color:var(--ink);margin:5px 0 12px}label.field{display:block;font-size:12px;font-weight:700;color:#50645c;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{background:#fff6e8;border:1px solid #f0dfc3;border-radius:13px;padding:12px;color:#76521f;font-size:12px;line-height:1.5;margin:12px 0}
+.meal{padding:10px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav div{max-width:760px;width:100%;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;font-weight:700}nav button b{display:block;font-size:19px;margin-bottom:2px}
+.hidden{display:none!important}.small{font-size:11px;color:var(--muted)}.record{padding:9px 0;border-bottom:1px solid var(--line)}
+@media(min-width:600px){main{padding-top:20px}.exercise{grid-template-columns:88px 1fr}.art{height:82px}}
+</style>
+</head>
+<body>
+<header><small>FITASİSTAN · KİŞİSEL KOÇUN</small><h1>Merhaba! 💪</h1><p>Bugün kendin için attığın küçük adımlar önemli.</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><span>Mevcut kilo</span><b id="weightTop">88 kg</b></div>
+ <div class="stat"><span>Hedef kilo</span><b>80 kg</b></div>
+ <div class="stat"><span>Verilecek</span><b id="remaining">8 kg</b></div>
+</section>
+<div class="tabs">
+ <button class="tab active" data-tab="home">Genel Bakış</button><button class="tab" data-tab="workout">Antrenman</button><button class="tab" data-tab="nutrition">Beslenme</button><button class="tab" data-tab="progress">Gelişim</button><button class="tab" data-tab="coach">Akıllı Asistan</button>
+</div>
+<section id="home">
+ <div class="card">
+  <div class="row"><h2>Bu haftanın hedefi</h2><span class="pill" id="weekCount">0 / 3 tamamlandı</span></div>
+  <div class="progress"><i id="weekBar"></i></div><p class="muted">Pazartesi · Çarşamba · Cuma düzeninde ilerle. Antrenmanlar arasında dinlen.</p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="row"><h2>Bugünkü öneri</h2><span class="pill">20–30 dk</span></div>
+  <h3 id="todayTitle">Tüm vücut başlangıç antrenmanı</h3><p class="muted">Bugünün antrenmanını aç, hareketleri sırayla tamamla.</p>
+  <button class="btn full" onclick="showTab('workout')">Antrenmana git</button>
+ </div>
+ <div class="notice"><b>Diz dostu başlangıç:</b> Zıplama ve ani yön değiştirme yok. Hareket sırasında diz ağrısı olursa dur ve ağrısız alternatif seç. Şişlik veya devam eden ağrı varsa sağlık uzmanına danış.</div>
+ <div class="card"><h2>Başlangıç hedeflerin</h2><div class="grid2"><div><b>1.900–2.100</b><div class="small">Tahmini kcal / gün</div></div><div><b>130–155 g</b><div class="small">Protein / gün</div></div><div><b>3 gün</b><div class="small">Kuvvet antrenmanı</div></div><div><b>5.000–6.000</b><div class="small">Adım / gün, başlangıç</div></div></div></div>
+</section>
+<section id="workout" class="hidden">
+ <div class="row"><h2>Haftalık antrenman</h2><span class="pill">Başlangıç · 1–2. hafta</span></div>
+ <div class="card">
+  <label class="field">Program günü</label><select id="daySelect" onchange="renderWorkout()"><option value="A">Pazartesi · A — Üst vücut + merkez</option><option value="B">Çarşamba · B — Kontrollü alt vücut</option><option value="C">Cuma · C — Tüm vücut</option></select>
+  <div class="row"><h3 id="workoutName">Antrenman A</h3><span class="muted">25 dakika</span></div>
+  <p class="muted">Önce 4–5 dakika ısın: yerinde hafif yürüme, omuz çevirme ve kontrollü eklem hareketleri.</p>
+  <div id="exerciseList"></div>
+  <button class="btn full" onclick="completeWorkout()">Antrenmanı tamamladım</button>
+  <p class="small" id="workoutMsg" aria-live="polite"></p>
+ </div>
+ <div class="notice">İlk hafta dambılları hafif seç; her sette 2–3 tekrar daha yapabilecek güçte kal. Set arası 45–75 saniye dinlen. Keskin ağrı, baş dönmesi veya olağandışı nefes darlığında egzersizi bırak.</div>
+</section>
+<section id="nutrition" class="hidden">
+ <h2>Beslenme rehberin</h2><div class="card">
+ <div class="row"><h3>Başlangıç enerji aralığı</h3><span class="pill">Tahmini</span></div><b style="font-size:25px">1.900–2.100 kcal</b><p class="muted">41 yaş, 180 cm, 88 kg erkek profiline göre başlangıç tahmini. Günlük hareketliliğe ve 2 haftalık kilo ortalamasına göre ayarlanır.</p>
+ <div class="progress"><i style="width:75%"></i></div><div class="row"><span class="muted">Protein hedefi</span><b>130–155 g / gün</b></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Örnek günlük öğün düzeni</h3>
+ <div class="meal"><b>Kahvaltı</b><p class="muted">2 yumurta, peynir, tam tahıllı ekmek, domates ve salatalık.</p></div>
+ <div class="meal"><b>Öğle</b><p class="muted">Tavuk / balık / baklagil, bulgur veya tam tahıl ve bol salata.</p></div>
+ <div class="meal"><b>Ara öğün</b><p class="muted">Yoğurt veya kefir ve bir porsiyon meyve.</p></div>
+ <div class="meal"><b>Akşam</b><p class="muted">Protein kaynağı, sebze ve ihtiyaca göre ölçülü karbonhidrat.</p></div>
+ </div>
+ <div class="notice">Bu bir örnek beslenme rehberidir, tıbbi diyet değildir. Böbrek hastalığı, diyabet, tansiyon, ilaç kullanımı veya özel beslenme gereksinimi varsa hedefler uzmanla belirlenmelidir. Su ihtiyacı kişiye ve koşullara göre değişir; susuzluk ve idrar rengini de dikkate al.</div>
+</section>
+<section id="progress" class="hidden">
+ <h2>Gelişim kaydı</h2><div class="card">
+ <label class="field">Tarih</label><input type="date" id="logDate">
+ <div class="grid2"><div><label class="field">Kilo (kg)</label><input type="number" step=".1" id="logWeight" placeholder="88"></div><div><label class="field">Bel çevresi (cm)</label><input type="number" step=".1" id="logWaist" placeholder="Ölçünce gir"></div></div>
+ <button class="btn full" onclick="saveLog()">Ölçümü kaydet</button><p class="small">Kilo ölçümünü mümkünse sabah, benzer koşullarda yap. Bel ölçümünü göbek deliği hizasında, normal nefes verişten sonra al.</p>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Kayıtların</h3><div id="records" class="muted">Henüz kayıt yok.</div></div>
+</section>
+<section id="coach" class="hidden">
+ <h2>Akıllı antrenman asistanı</h2><div class="card">
+ <p class="muted">Bugünkü durumunu seç; uygulama başlangıç programına göre güvenli bir öneri sunsun.</p>
+ <label class="field">Bugün nasıl hissediyorsun?</label><select id="feeling"><option value="good">İyiyim, enerjim yerinde</option><option value="tired">Yorgunum</option><option value="sore">Kaslarım ağrıyor</option><option value="knee">Dizimde rahatsızlık var</option><option value="short">Sadece 15 dakikam var</option></select>
+ <button class="btn full" onclick="getAdvice()">Öneri oluştur</button><div id="advice" class="notice hidden"></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Asistanın şu an bildikleri</h3><p class="muted">41 yaş · Erkek · 180 cm · 88 kg · Hedef 80 kg · Evde ayarlanabilir dambıl · Haftada 3 gün · Diz hassasiyeti.</p><p class="small">Bu ilk sürüm kural tabanlı öneriler sunar; henüz çevrimiçi yapay zekâ bağlantısı yoktur. İleride izinli bir AI servisi eklenebilir.</p></div>
+</section>
+</main>
+<nav><div><button onclick="showTab('home')"><b>⌂</b>Özet</button><button onclick="showTab('workout')"><b>🏋</b>Spor</button><button onclick="showTab('nutrition')"><b>🥗</b>Beslenme</button><button onclick="showTab('progress')"><b>📈</b>Gelişim</button><button onclick="showTab('coach')"><b>✦</b>Asistan</button></div></nav>
+<script>
+const workouts={
+A:{name:"Antrenman A · Üst vücut + merkez",items:[
+["Dumbbell Floor Press","2 × 10–12","Yerde sırtüstü yat. Dirsekleri kontrollü indir, dambılları göğüs üzerinde it.","Göğüs, arka kol"],
+["Tek kol Dumbbell Row","2 × 10 / kol","Bir elini sağlam bir desteğe koy. Sırtını nötr tutarak dambılı kalçana çek.","Sırt"],
+["Yüksek sandalyeye kontrollü otur-kalk","2 × 8–10","Diz ağrısız aralıkta, yavaşça oturup kalk. Gerekirse ellerinden destek al.","Bacak ve kalça"],
+["Glute Bridge","2 × 12","Sırtüstü yat, dizler bükülü. Kalçanı kontrollü kaldır ve indir.","Kalça"],
+["Dizler yerde plank","2 × 15–20 sn","Dirsekler omuz altında; gövdeyi düz tut, nefesini tutma.","Merkez bölge"]]},
+B:{name:"Antrenman B · Kontrollü alt vücut",items:[
+["Dumbbell Romanian Deadlift","2 × 10","Dizleri hafif kır. Kalçayı geriye gönder, sırtı nötr tut, dambılları bacak boyunca indir.","Arka bacak, kalça"],
+["Duvara şınav","2 × 10–12","Eller duvarda omuz hizasında. Gövdeyi düz tutarak yaklaş ve it.","Göğüs, kol"],
+["Oturarak Dumbbell Shoulder Press","2 × 10","Sırt destekli otur. Hafif ağırlıkla baş üstüne kontrollü it.","Omuz"],
+["Bird Dog","2 × 8 / taraf","Dört ayak pozisyonunda karşı kol ve bacağı uzat; belini döndürme.","Merkez bölge"],
+["Yerinde hafif yürüyüş","4 dakika","Rahat tempoda, zıplamadan yürü.","Kondisyon"]]},
+C:{name:"Antrenman C · Tüm vücut",items:[
+["Dumbbell Floor Press","2 × 10–12","Yerde sırtüstü; dambılları göğüsten kontrollü it.","Göğüs"],
+["Tek kol Dumbbell Row","2 × 10 / kol","Desteğe tutunarak dambılı kalçana çek.","Sırt"],
+["Glute Bridge","2 × 12–15","Kalçayı kontrollü kaldır ve indir.","Kalça"],
+["Dead Bug","2 × 8 / taraf","Sırtüstü, belin doğal pozisyonunu koruyarak karşı kol ve bacağı uzat.","Karın stabilizasyonu"],
+["Yerinde hafif yürüyüş","5 dakika","Konuşabilecek tempoda, ağrısız aralıkta yürü.","Kondisyon"]]}
+};
+const art=`<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="15" r="7" fill="#b7ddcc"/><path d="M40 23v22m0-15L22 39m18-9 18 9M40 45 27 65m13-20 14 20"/><path d="M15 39h14m-5-5 5 5-5 5M51 39h14m-5-5 5 5-5 5" stroke="#d18b3c"/></svg>`;
+function showTab(id){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab)));
+function renderWorkout(){let key=document.getElementById("daySelect").value,w=workouts[key];document.getElementById("workoutName").textContent=w.name;document.getElementById("exerciseList").innerHTML=w.items.map((x,i)=>`<div class="exercise"><div class="art">${art}</div><div><div class="row"><h3>${x[0]}</h3><span class="pill">${x[1]}</span></div><p>${x[2]}</p><label>${x[3]}</label><div><input type="checkbox" style="width:auto;margin:7px 5px 0 0" class="done" aria-label="${x[0]} tamamlandı"> <span class="small">Tamamlandı</span></div></div></div>`).join("");document.getElementById("workoutMsg").textContent=""}
+function getData(){try{return JSON.parse(localStorage.getItem("fitasistan_v1")||'{"logs":[],"completed":[]}')}catch(e){return {logs:[],completed:[]}}}
+function setData(d){localStorage.setItem("fitasistan_v1",JSON.stringify(d))}
+function completeWorkout(){let checks=[...document.querySelectorAll(".done")];if(checks.some(x=>!x.checked)){document.getElementById("workoutMsg").textContent="Önce hareketleri tamamla veya yapamadığın hareketi not et.";return}let d=getData(),key=document.getElementById("daySelect").value,week=new Date().toISOString().slice(0,10);let id=week+"-"+key;if(!d.completed.includes(id))d.completed.push(id);setData(d);document.getElementById("workoutMsg").textContent="Tebrikler! Antrenman kaydedildi. Dinlenmeyi unutma.";updateStats()}
+function updateStats(){let d=getData(),latest=d.logs[d.logs.length-1],w=latest?.weight||88;document.getElementById("weightTop").textContent=w+" kg";document.getElementById("remaining").textContent=Math.max(0,+(w-80).toFixed(1))+" kg";let week=d.completed.filter(x=>{let dt=new Date(x.slice(0,10)),now=new Date();return (now-dt)<7*86400000}).length;document.getElementById("weekCount").textContent=Math.min(week,3)+" / 3 tamamlandı";document.getElementById("weekBar").style.width=Math.min(week/3*100,100)+"%";renderRecords()}
+function saveLog(){let date=document.getElementById("logDate").value,weight=Number(document.getElementById("logWeight").value),waist=Number(document.getElementById("logWaist").value);if(!date||(!weight&&!waist)){alert("Tarih ve en az bir ölçüm gir.");return}let d=getData();d.logs.push({date,weight:weight||null,waist:waist||null});d.logs.sort((a,b)=>a.date.localeCompare(b.date));setData(d);updateStats();alert("Ölçüm kaydedildi.");}
+function renderRecords(){let logs=getData().logs,el=document.getElementById("records");el.innerHTML=logs.length?logs.slice().reverse().map(x=>`<div class="record"><b>${x.date}</b><div class="muted">${x.weight?x.weight+" kg":""} ${x.waist?" · Bel: "+x.waist+" cm":""}</div></div>`).join(""):"Henüz kayıt yok."}
+function getAdvice(){let f=document.getElementById("feeling").value,box=document.getElementById("advice"),msg={good:"Enerjin iyiyse planlanan antrenmanı uygula. Yine de ilk haftalarda hafif ağırlık ve kontrollü teknik öncelikli.",tired:"Bugün ağırlıkları azalt veya 15–20 dakika rahat yürüyüş ve hafif hareketlilik yap. Dinlenmek de programın parçasıdır.",sore:"Belirgin kas ağrısı varsa aynı kas grubunu zorlamadan dinlen veya hafif yürüyüş yap. Şiddetli ya da olağandışı ağrıyı normal kabul etme.",knee:"Dizini rahatsız eden hareketleri yapma; zıplama, squat ve otur-kalk yerine ağrısız üst vücut ve merkez bölge çalışmalarını seç. Ağrı sürerse sağlık uzmanına danış.",short:"15 dakikalık seçenek: 3 dakika ısınma, 2 tur duvar şınavı, hafif dambıl row, glute bridge ve bird dog. Ağrısız aralıkta çalış."};box.textContent=msg[f];box.classList.remove("hidden")}
+document.getElementById("logDate").value=new Date().toISOString().slice(0,10);renderWorkout();updateStats();
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+</script>
+</body></html>

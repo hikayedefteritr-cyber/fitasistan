@@ -40,6 +40,24 @@ nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;fon
 .actionrow .btn{flex:1;min-width:130px}
 .backup-note{font-size:12px;color:var(--muted);line-height:1.5}
 </style>
+
+<style>
+/* FitAsistan 1.2 exercise library */
+.library-tools{margin-bottom:12px}
+.library-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.library-card{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px;text-align:left;color:var(--ink);width:100%}
+.library-card img{width:112px;height:100px;object-fit:cover;border-radius:11px;background:#edf4ef}
+.library-card p{font-size:12px;color:var(--muted);margin:4px 0}
+.library-card .pill{display:inline-block;margin-top:4px}
+.exercise-detail{margin-top:12px}
+.exercise-detail img{width:100%;max-height:260px;object-fit:contain;background:#f1f6f2;border-radius:13px}
+.exercise-detail ul{padding-left:20px;margin:8px 0}
+.exercise-detail li{margin:6px 0;font-size:13px;line-height:1.45}
+.detail-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.library-open{margin-top:8px}
+@media(min-width:600px){.library-grid{grid-template-columns:1fr 1fr}.library-card{grid-template-columns:100px 1fr}.library-card img{width:100px;height:96px}}
+</style>
+
 </head>
 <body>
 <header><small>FITASİSTAN · KİŞİSEL KOÇUN</small><h1>Merhaba! 💪</h1><p>Bugün kendin için attığın küçük adımlar önemli.</p></header>
@@ -50,7 +68,7 @@ nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;fon
  <div class="stat"><span>Verilecek</span><b id="remaining">8 kg</b></div>
 </section>
 <div class="tabs">
- <button class="tab active" data-tab="home">Genel Bakış</button><button class="tab" data-tab="workout">Antrenman</button><button class="tab" data-tab="nutrition">Beslenme</button><button class="tab" data-tab="progress">Gelişim</button><button class="tab" data-tab="coach">Akıllı Asistan</button>
+ <button class="tab active" data-tab="home">Genel Bakış</button><button class="tab" data-tab="workout">Antrenman</button><button class="tab" data-tab="library">Egzersiz Kütüphanesi</button><button class="tab" data-tab="nutrition">Beslenme</button><button class="tab" data-tab="progress">Gelişim</button><button class="tab" data-tab="coach">Akıllı Asistan</button>
 </div>
 <section id="home">
  <div class="card">
@@ -77,6 +95,23 @@ nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;fon
  </div>
  <div class="notice">İlk hafta dambılları hafif seç; her sette 2–3 tekrar daha yapabilecek güçte kal. Set arası 45–75 saniye dinlen. Keskin ağrı, baş dönmesi veya olağandışı nefes darlığında egzersizi bırak.</div>
 </section>
+
+<section id="library" class="hidden">
+ <div class="row"><h2>Egzersiz kütüphanesi</h2><span class="pill">10 hareket</span></div>
+ <p class="muted">Hareketi seçerek görsel anlatımı, uygulama adımlarını ve dikkat noktalarını incele.</p>
+ <div class="card library-tools">
+  <label class="field" for="exerciseSearch">Hareket ara</label>
+  <input id="exerciseSearch" type="search" placeholder="Örn. dambıl, göğüs, kalça..." oninput="filterLibrary()">
+  <div class="grid2">
+   <div><label class="field" for="muscleFilter">Kas grubu</label><select id="muscleFilter" onchange="filterLibrary()"><option value="">Tüm kas grupları</option><option value="Göğüs">Göğüs</option><option value="Sırt">Sırt</option><option value="Bacak">Bacak</option><option value="Kalça">Kalça</option><option value="Omuz">Omuz</option><option value="Merkez">Merkez bölge</option></select></div>
+   <div><label class="field" for="equipmentFilter">Ekipman</label><select id="equipmentFilter" onchange="filterLibrary()"><option value="">Tüm ekipmanlar</option><option value="Dambıl">Dambıl</option><option value="Mat">Mat</option><option value="Sandalye">Sandalye / duvar</option><option value="Vücut ağırlığı">Vücut ağırlığı</option></select></div>
+  </div>
+ </div>
+ <div id="libraryGrid" class="library-grid"></div>
+ <div id="exerciseDetail" class="card exercise-detail hidden" aria-live="polite"></div>
+ <div class="notice">Görseller hareketi tanımaya yardımcı olan şematik anlatımlardır; kişisel eğitmen değerlendirmesinin yerini tutmaz. Hareketi ağrısız aralıkta ve kontrollü uygula.</div>
+</section>
+
 <section id="nutrition" class="hidden">
  <h2>Beslenme rehberin</h2><div class="card">
  <div class="row"><h3>Başlangıç enerji aralığı</h3><span class="pill">Tahmini</span></div><b style="font-size:25px">1.900–2.100 kcal</b><p class="muted">41 yaş, 180 cm, 88 kg erkek profiline göre başlangıç tahmini. Günlük hareketliliğe ve 2 haftalık kilo ortalamasına göre ayarlanır.</p>
@@ -107,7 +142,7 @@ nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;fon
  <div class="card" style="margin-top:12px"><h3>Asistanın şu an bildikleri</h3><p class="muted">41 yaş · Erkek · 180 cm · 88 kg · Hedef 80 kg · Evde ayarlanabilir dambıl · Haftada 3 gün · Diz hassasiyeti.</p><p class="small">Bu ilk sürüm kural tabanlı öneriler sunar; henüz çevrimiçi yapay zekâ bağlantısı yoktur. İleride izinli bir AI servisi eklenebilir.</p></div>
 </section>
 </main>
-<nav><div><button onclick="showTab('home')"><b>⌂</b>Özet</button><button onclick="showTab('workout')"><b>🏋</b>Spor</button><button onclick="showTab('nutrition')"><b>🥗</b>Beslenme</button><button onclick="showTab('progress')"><b>📈</b>Gelişim</button><button onclick="showTab('coach')"><b>✦</b>Asistan</button></div></nav>
+<nav><div><button onclick="showTab('home')"><b>⌂</b>Özet</button><button onclick="showTab('workout')"><b>🏋</b>Spor</button><button onclick="showTab('library')"><b>📚</b>Kütüphane</button><button onclick="showTab('nutrition')"><b>🥗</b>Beslenme</button><button onclick="showTab('progress')"><b>📈</b>Gelişim</button><button onclick="showTab('coach')"><b>✦</b>Asistan</button></div></nav>
 <script>
 const workouts={
 A:{name:"Antrenman A · Üst vücut + merkez",items:[
@@ -239,6 +274,50 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.servic
    if(f==="knee"){const box=document.getElementById("advice");box.textContent="Bugün dizini rahatsız eden squat, otur-kalk ve yürüyüşü atla. Ağrısızsa oturarak üst vücut çalışmaları ve hafif merkez bölge egzersizleri seç. Ağrı sürer, artar veya şişlik olursa egzersizi bırakıp sağlık uzmanına danış.";box.classList.remove("hidden");return;}
    prevAdvice();
  };
+
+  // FitAsistan 1.2: searchable exercise library and workout-to-detail links.
+  const exerciseLibrary = [
+   {id:"floor-press",name:"Dumbbell Floor Press",muscle:"Göğüs",group:"Göğüs",equipment:"Dambıl",level:"Başlangıç",knee:"Diz dostu",image:"floor-press.webp",summary:"Yerde sırtüstü dambıl göğüs itişi.",steps:["Sırtüstü yat; dizleri rahatça bük ve ayak tabanlarını yere koy.","Dambılları göğüs hizasında, bilekler düz olacak şekilde tut.","Dirsekleri yere kontrollü yaklaştır; omuzları kulaklardan uzak tut.","Dambılları göğüs üzerinde kontrollü biçimde yukarı it."],cues:["Belini aşırı çukurlaştırma; doğal pozisyonunu koru.","Dambılları birbirine çarptırma ve dirsekleri kilitleme."],easy:"Daha hafif dambıl kullan veya önce ağırlıksız hareket yolunu öğren.",hard:"Tekrarları kontrollü yavaşlat; ağırlığı ancak teknik bozulmadan artır."},
+   {id:"dumbbell-row",name:"Tek kol Dumbbell Row",muscle:"Sırt",group:"Sırt",equipment:"Dambıl",level:"Başlangıç",knee:"Diz dostu* ",image:"dumbbell-row.webp",summary:"Destek alarak tek kolla dambıl çekişi.",steps:["Bir elini sağlam ve sabit bir sehpaya veya desteğe koy.","Sırtını nötr tut; gövdeni kalçadan öne eğ.","Dambılı dirseğini geriye götürerek kalçana doğru çek.","Ağırlığı sallamadan yavaşça başlangıca indir; iki tarafı da çalıştır."],cues:["Omzunu kulağına çekme; gövdeni döndürme.","Dambılı momentumla savurma."],easy:"Daha hafif dambıl ve daha yüksek destek kullan.",hard:"Kontrollü duraklama ekle veya uygun ağırlıkla ilerle."},
+   {id:"chair-sit-stand",name:"Yüksek sandalyeye otur-kalk",muscle:"Bacak",group:"Bacak",equipment:"Sandalye",level:"Başlangıç",knee:"Diz hassasiyetinde dikkat",image:"chair-sit-stand.webp",summary:"Kontrollü oturup kalkma; yalnızca ağrısız aralıkta.",steps:["Kaymayan, sağlam ve mümkünse yüksek bir sandalyeyi duvara dayayarak kullan.","Ayakları rahat ve dengeli yerleştir; gövdeyi hafifçe öne al.","Kalçayı geriye göndererek yavaşça sandalyeye yaklaş.","Ağrısızsa ayaklardan destek alarak kontrollü kalk."],cues:["Diz ağrısı oluşursa hareketi bırak; daha derine inmeye çalışma.","Dizlerin içeri çökmesine ve sandalyenin kaymasına izin verme."],easy:"Daha yüksek oturma yüzeyi ve ellerden destek kullan; ağrı varsa atla.",hard:"Yalnızca ağrısız ve dengeli ise elleri daha az kullan."},
+   {id:"glute-bridge",name:"Glute Bridge",muscle:"Kalça",group:"Kalça",equipment:"Mat",level:"Başlangıç",knee:"Diz açısı rahatsız etmiyorsa",image:"glute-bridge.webp",summary:"Sırtüstü pozisyonda kalça köprüsü.",steps:["Sırtüstü yat; dizleri bük, ayakları kalça genişliğinde yerleştir.","Karnını hafifçe sık ve belini aşırı çukurlaştırma.","Kalçanı sıkıştırarak leğen kemiğini kontrollü kaldır.","Omuz-kalça-diz hattı rahatça oluştuğunda kısa dur ve yavaşça in."],cues:["Yukarı çıkarken beli aşırı geriye bükme.","Dizlerde rahatsızlık varsa ayak konumunu zorlayarak değiştirme."],easy:"Daha küçük hareket aralığıyla başla.",hard:"Üst pozisyonda 2 saniye bekle veya tekrarları yavaşlat."},
+   {id:"knee-plank",name:"Dizler yerde plank",muscle:"Merkez",group:"Merkez",equipment:"Mat",level:"Başlangıç",knee:"Diz üzerine basmak rahatsız ederse yapma",image:"knee-plank.webp",summary:"Dizler yerde ön kol plank pozisyonu.",steps:["Ön kolları yere, dirsekleri omuzların altına yerleştir.","Dizleri mat üzerinde tut; baştan dizlere kadar gövdeyi düz hizala.","Karnı ve kalçayı hafifçe sık; normal nefes alıp ver.","15–20 saniye kontrollü tut ve dinlen."],cues:["Belin çökmesine veya kalçanın çok yükselmesine izin verme.","Nefesini tutma; dizde rahatsızlık varsa dur."],easy:"10 saniyelik kısa tutuşlarla başla.",hard:"Süreyi küçük artışlarla uzat; form bozulursa bitir."},
+   {id:"romanian-deadlift",name:"Dumbbell Romanian Deadlift",muscle:"Bacak",group:"Bacak",equipment:"Dambıl",level:"Başlangıç",knee:"Hafif diz bükümü; ağrısız aralık",image:"romanian-deadlift.webp",summary:"Kalçayı geriye göndererek dambıl kalça menteşesi.",steps:["Ayakları kalça genişliğinde aç; dambılları uylukların önünde tut.","Dizleri hafifçe kır ve bu açıyı büyük ölçüde koru.","Kalçayı geriye gönderirken dambılları bacaklara yakın indir.","Arka bacaklarda gerilme hissedince kalçayı öne getirerek doğrul."],cues:["Belini yuvarlama; hareketi belden eğilerek yapma.","Dambılları vücuttan uzaklaştırma; dizleri kilitleme."],easy:"Ağırlıksız kalça geriye gönderme çalış.",hard:"Tekniğin sabit kaldığı ölçüde küçük ağırlık artışı yap."},
+   {id:"wall-push-up",name:"Duvara şınav",muscle:"Göğüs",group:"Göğüs",equipment:"Sandalye",level:"Başlangıç",knee:"Diz dostu",image:"wall-push-up.webp",summary:"Duvara karşı eğimli şınav.",steps:["Duvara dön; elleri omuz hizasında ve omuz genişliğinde yerleştir.","Ayakları geriye al; baş, gövde ve kalça aynı çizgide olsun.","Dirsekleri kontrollü bükerek göğsü duvara yaklaştır.","Avuç içleriyle iterek başlangıca dön."],cues:["Belini çukurlaştırma; kalçayı geride bırakma.","Omuzları kulaklara doğru yükseltme."],easy:"Duvara daha yakın dur.",hard:"Ayakları biraz daha geriye al; yalnızca form korunuyorsa."},
+   {id:"seated-shoulder-press",name:"Oturarak Dumbbell Shoulder Press",muscle:"Omuz",group:"Omuz",equipment:"Dambıl",level:"Başlangıç",knee:"Diz dostu",image:"seated-shoulder-press.webp",summary:"Sırt destekli oturarak omuz press.",steps:["Sırt destekli sandalyeye otur; ayakları yere dengeli bas.","Hafif dambılları omuz hizasında, bilekler düz tut.","Kaburgaları öne fırlatmadan dambılları kontrollü yukarı it.","Ağırlıkları yavaşça omuz hizasına indir."],cues:["Belini aşırı çukurlaştırma; başını öne uzatma.","Omuzda ağrı oluşturan aralığı zorlama."],easy:"Çok hafif ağırlık veya ağırlıksız tekrar kullan.",hard:"Tekniği koruyarak tekrar veya ağırlığı kademeli artır."},
+   {id:"bird-dog",name:"Bird Dog",muscle:"Merkez",group:"Merkez",equipment:"Mat",level:"Başlangıç",knee:"Diz üzerine basmak rahatsız ederse yapma",image:"bird-dog.webp",summary:"Dört ayak pozisyonunda karşı kol ve bacak uzatma.",steps:["Eller omuzların, dizler kalçaların altında olacak şekilde dört ayak pozisyonu al.","Karnı hafifçe sık; bel ve pelvisin dönmesini engelle.","Bir kolu öne, karşı bacağı geriye doğru uzat.","Kısa süre bekle, kontrollü dön ve taraf değiştir."],cues:["Belini çukurlaştırma veya gövdeyi yana döndürme.","Denge için hareket mesafesini küçültebilirsin."],easy:"Yalnızca kolu veya yalnızca bacağı uzat.",hard:"Uzatılmış pozisyonda 2–3 saniye bekle."},
+   {id:"dead-bug",name:"Dead Bug",muscle:"Merkez",group:"Merkez",equipment:"Mat",level:"Başlangıç",knee:"Diz dostu; ağrısız aralık",image:"dead-bug.webp",summary:"Sırtüstü karşı kol ve bacak uzatma.",steps:["Sırtüstü yat; kolları tavana kaldır, kalça ve dizleri rahatça 90 dereceye getir.","Karnı hafifçe sık; belin doğal pozisyonunu koru.","Bir kolu baş üstüne götürürken karşı bacağı kontrollü uzat.","Başlangıca dön ve diğer tarafla tekrarla."],cues:["Belin belirgin şekilde yerden ayrılıyorsa hareket mesafesini azalt.","Hızlanma; nefesini tutma."],easy:"Yalnızca topuğu yere dokundur veya tek kol hareketi yap.",hard:"Kol ve bacağı daha uzun mesafede, yine kontrollü uzat."}
+  ];
+  const libGrid=document.getElementById("libraryGrid");
+  function renderLibrary(items=exerciseLibrary){
+   if(!libGrid)return;
+   libGrid.innerHTML=items.length?items.map(e=>`<button class="library-card" type="button" onclick="showExerciseDetail('${e.id}')"><img src="egzersizler/${e.image}" alt="${e.name} hareket görseli" loading="lazy"><span><b>${e.name}</b><p>${e.summary}</p><span class="pill">${e.group} · ${e.level}</span></span></button>`).join(""):'<div class="card muted">Bu filtrelerle eşleşen hareket bulunamadı.</div>';
+  }
+  window.filterLibrary=function(){
+   const q=(document.getElementById("exerciseSearch")?.value||"").toLocaleLowerCase("tr");
+   const muscle=document.getElementById("muscleFilter")?.value||"",equipment=document.getElementById("equipmentFilter")?.value||"";
+   renderLibrary(exerciseLibrary.filter(e=>(!muscle||e.group===muscle)&&(!equipment||e.equipment===equipment)&&(!q||(e.name+" "+e.summary+" "+e.muscle).toLocaleLowerCase("tr").includes(q))));
+  };
+  window.showExerciseDetail=function(id){
+   const e=exerciseLibrary.find(x=>x.id===id),box=document.getElementById("exerciseDetail");if(!e||!box)return;
+   box.innerHTML=`<div class="row"><h3>${e.name}</h3><button class="btn secondary" type="button" onclick="document.getElementById('exerciseDetail').classList.add('hidden')">Kapat</button></div><img src="egzersizler/${e.image}" alt="${e.name} hareket anlatımı"><p class="muted">${e.summary}</p><div class="detail-columns"><div><span class="small">Kas grubu</span><br><b>${e.muscle}</b></div><div><span class="small">Ekipman</span><br><b>${e.equipment}</b></div><div><span class="small">Seviye</span><br><b>${e.level}</b></div><div><span class="small">Diz notu</span><br><b>${e.knee}</b></div></div><h3 style="margin-top:14px">Nasıl yapılır?</h3><ol>${e.steps.map(x=>`<li>${x}</li>`).join("")}</ol><h3>Dikkat et</h3><ul>${e.cues.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Kolaylaştırma / ilerletme</h3><p><b>Kolay:</b> ${e.easy}</p><p><b>İlerletme:</b> ${e.hard}</p>`;
+   box.classList.remove("hidden");box.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  renderLibrary();
+  // Add a direct technique link to each matching movement in the workout list.
+  const originalRenderWorkout = window.renderWorkout;
+  window.renderWorkout=function(){
+   originalRenderWorkout();
+   document.querySelectorAll("#exerciseList .exercise").forEach(card=>{
+    const title=card.querySelector("h3")?.textContent||"";
+    const match=exerciseLibrary.find(e=>e.name.toLocaleLowerCase("tr")===title.toLocaleLowerCase("tr"));
+    if(match){
+     const btn=document.createElement("button");btn.className="btn secondary library-open";btn.type="button";btn.textContent="Hareketi görsel olarak incele";btn.addEventListener("click",()=>{showTab("library");showExerciseDetail(match.id);});
+     card.querySelector(".exercise-controls")?.after(btn) || card.appendChild(btn);
+    }
+   });
+  };
+
  window.renderWorkout();
  window.renderRecords();
 })();

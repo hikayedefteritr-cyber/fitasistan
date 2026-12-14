@@ -60,7 +60,7 @@ nav button{border:0;background:none;color:#63766e;font-size:11px;padding:5px;fon
 
 
 <style>
-/* FitAsistan 1.3 – genişletilmiş hareket kütüphanesi */
+/* FitAsistan 1.4 – geçmiş performans ve antrenman geçmişi */
 .library-card .art-placeholder{width:112px;height:100px;border-radius:11px;background:linear-gradient(145deg,#e3f1eb,#f5f8f5);display:grid;place-items:center;font-size:34px}
 .library-card{transition:transform .15s ease,box-shadow .15s ease}
 .library-card:active{transform:scale(.985)}
@@ -356,17 +356,61 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.servic
   renderLibrary();
   // Add a direct technique link to each matching movement in the workout list.
   const originalRenderWorkout = window.renderWorkout;
-  window.renderWorkout=function(){
+  // 1.4: önceki performansı göster ve antrenman geçmişini listele.
+  function latestSessionForDay(day){
+   return getData().sessions.filter(s=>s.key===day).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||null;
+  }
+  function renderWorkoutWithHistory(){
    originalRenderWorkout();
-   document.querySelectorAll("#exerciseList .exercise").forEach(card=>{
+   const day=document.getElementById("daySelect").value;
+   const previous=latestSessionForDay(day);
+   document.querySelectorAll("#exerciseList .exercise").forEach((card,index)=>{
     const title=card.querySelector("h3")?.textContent||"";
     const match=exerciseLibrary.find(e=>e.name.toLocaleLowerCase("tr")===title.toLocaleLowerCase("tr"));
+    const prior=previous?.items?.find(item=>item.name===title);
+    const controls=card.querySelector(".exercise-controls");
+    if(prior && controls){
+     const set=controls.querySelector(".setCount"),rep=controls.querySelector(".repCount"),kg=controls.querySelector(".loadCount");
+     if(set && prior.sets)set.value=prior.sets;
+     if(rep && prior.reps)rep.value=prior.reps;
+     if(kg && prior.kg)kg.value=prior.kg;
+    }
+    const note=document.createElement("p");note.className="small previous-performance";
+    note.style.margin="7px 0 0";
+    note.textContent=prior?`Önceki: ${prior.sets||"—"} set × ${prior.reps||"—"} · ${prior.kg||0} kg (${previous.date})`:
+      "Önceki kayıt bulunmuyor; ilk çalışman olacak.";
+    controls?.after(note);
     if(match){
      const btn=document.createElement("button");btn.className="btn secondary library-open";btn.type="button";btn.textContent="Hareketi incele";btn.addEventListener("click",()=>{showTab("library");showExerciseDetail(match.id);});
-     card.querySelector(".exercise-controls")?.after(btn) || card.appendChild(btn);
+     note.after(btn);
     }
    });
-  };
+  }
+  window.renderWorkout=renderWorkoutWithHistory;
+
+  const historyCard=document.createElement("div");
+  historyCard.className="card";historyCard.style.marginTop="12px";
+  historyCard.innerHTML='<h3>Antrenman geçmişi</h3><p class="muted">Tamamladığın antrenmanlar ve kullandığın ağırlıklar burada görünür.</p><div id="sessionHistory"></div>';
+  document.getElementById("progress").appendChild(historyCard);
+  function renderSessionHistory(){
+   const target=document.getElementById("sessionHistory");if(!target)return;
+   const sessions=getData().sessions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+   target.replaceChildren();
+   if(!sessions.length){const empty=document.createElement("p");empty.className="small";empty.textContent="Henüz tamamlanmış antrenman yok.";target.appendChild(empty);return;}
+   sessions.slice(0,30).forEach(session=>{
+    const item=document.createElement("div");item.className="record";
+    const heading=document.createElement("b");heading.textContent=`${session.date||"Tarih yok"} · ${session.name||("Antrenman "+(session.key||""))}`;item.appendChild(heading);
+    (session.items||[]).forEach(ex=>{
+     const line=document.createElement("div");line.className="muted";
+     line.textContent=`${ex.name}: ${ex.sets||"—"} set × ${ex.reps||"—"} · ${ex.kg||0} kg`;
+     item.appendChild(line);
+    });
+    target.appendChild(item);
+   });
+   if(sessions.length>30){const more=document.createElement("p");more.className="small";more.textContent=`Son 30 antrenman gösteriliyor. Toplam kayıt: ${sessions.length}.`;target.appendChild(more);}
+  }
+  const priorRenderRecords=window.renderRecords;
+  window.renderRecords=function(){priorRenderRecords();renderSessionHistory();};
 
  window.renderWorkout();
  window.renderRecords();

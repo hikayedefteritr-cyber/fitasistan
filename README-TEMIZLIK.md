@@ -1,15 +1,18 @@
-# FitAsistan – ilk kod düzenleme paketi
+# FitAsistan – modüler kod düzeni (2. aşama)
 
-Bu paket, mevcut uygulamanın görünümünü ve işlevlerini koruyarak HTML içindeki CSS ve JavaScript'i ayrı dosyalara taşır.
+## Yapı
+- `index.html`: yalnızca sayfa iskeleti ve içerik
+- `css/styles.css`: tüm görünüm kuralları
+- `js/app.js`: uygulama başlangıcı ve gezinme
+- `js/storage.js`: yerel veri okuma/yazma (`fitasistan_v1` korunur)
+- `js/workouts.js`: program ekranı, antrenman kaydı ve dinlenme sayacı
+- `js/library.js`: hareket arama, filtreleme ve detay ekranı
+- `js/progress.js`: ölçümler, grafikler, antrenman geçmişi ve JSON yedekleme
+- `js/coach.js`: kural tabanlı antrenman önerileri
+- `js/data/`: antrenman ve hareket verileri
+- `egzersizler/`: depodaki görseller; mevcut dosyalar korunmalıdır
 
-## Dosya yapısı
-- `index.html`: sayfa yapısı
-- `css/styles.css`: tüm stiller
-- `js/app.js`: mevcut uygulama mantığı
-- `manifest.webmanifest`: PWA tanımı
-- `sw.js`: yeni dosya yollarını önbelleğe alan servis çalışanı
+## Notlar
+Mevcut `fitasistan_v1` anahtarı, `logs`, `completed` ve `sessions` veri alanları korunur. Mevcut JSON yedekleri içe aktarılabilir. HTML'deki eski olay niteliklerinin çalışması için `app.js` içinde tek bir uyumluluk katmanı bulunur; yeni kodlarda modül fonksiyonları tercih edilmelidir.
 
-## Önemli
-Bu ilk geçiştir; mevcut JavaScript davranışını korumak için henüz modüllere bölünmemiştir. Bir sonraki refaktör aşamasında yinelenen fonksiyon tanımları tekilleştirilecek ve mantık `storage`, `workouts`, `library`, `progress`, `coach` gibi sorumluluklara ayrılacaktır. `fitasistan_v1` yerel kayıt anahtarı korunmuştur.
-
-`egzersizler/` klasöründeki mevcut görseller bu pakete dahil edilmemiştir; GitHub'daki klasör olduğu gibi korunmalıdır. `icon.svg` dosyası da mevcut depodaki dosyayla aynı kalmalıdır.
+GitHub Pages dağıtımında `index.html` kökte kalmalıdır. Servis çalışanı yeni modül dosyalarını önbelleğe alır ve sürüm adı değiştirilmiştir.

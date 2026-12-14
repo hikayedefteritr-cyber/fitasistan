@@ -1,5 +1,5 @@
 {
-  "name": "FitAsistan – Kişisel Fitness Koçun",
+  "name": "FitAsistan – Kişisel Fitness Koçu",
   "short_name": "FitAsistan",
   "start_url": "./index.html",
   "display": "standalone",
@@ -7,11 +7,6 @@
   "theme_color": "#173b35",
   "description": "Kişisel antrenman, beslenme rehberi ve gelişim takibi.",
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
